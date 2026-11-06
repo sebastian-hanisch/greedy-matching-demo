@@ -33,7 +33,7 @@ Jede hier genannte Zahl ist in `tests/test_claims.py` über die 100 festen Karte
 | Frage | Ergebnis |
 |---|---|
 | Ist Greedy optimal? | ❌ Auf der kleinsten Lehrbuchkarte (2 Fahrzeuge, 2 Aufträge) zahlen beide Regeln 18 statt 10 Minuten (80 % mehr): die Kante für 4 Minuten wird zuerst gewählt und erzwingt die für 14. |
-| Wie schlecht kann Greedy bei der Paarzahl sein? | ⚠️ Nie unter die Hälfte (getestet, auch erschöpfend für alle Paarmengen auf 3 × 3 und 3 × 4 Karten) – und die Hälfte erreicht es nur auf konstruierten Karten: drei Pfade aus vier Punkten geben 3 statt 6 Paare. Auf Zufallskarten liegt die schlechteste Karte weit darüber (bei mittlerer Reichweite bei 75 %). |
+| Wie schlecht kann Greedy bei der Paarzahl sein? | ⚠️ Nie unter die Hälfte (getestet, auch erschöpfend für alle Paarmengen auf 3 × 3 und 3 × 4 Karten) – und genau die Hälfte erreicht es auf konstruierten Karten: drei Pfade aus vier Punkten geben 3 statt 6 Paare. Auf den 100 Zufallskarten mit 20 × 20 kommt die Hälfte nie vor, die schlechteste Karte liegt weit darüber (bei mittlerer Reichweite bei 75 %); auf kleinen Zufallskarten (3 × 3, 4 × 4) ist genau die Hälfte möglich. |
 | Mittlere Reichweite (40 Minuten) | ❌ „Billigste Kante zuerst“ verliert auf 99 von 100 Karten Paare: im Mittel 16,7 statt 19,5 (86 %). |
 | Alles erreichbar (Reichweite 150) | ❌ Alle 20 Aufträge werden bedient, aber im Median 14 % teurer als das Optimum (Regel „Auftrag für Auftrag“: 21 %); auf keiner der 100 Karten optimal. |
 | Sehr knappe Reichweite (10 Minuten) | ✅ Nur wenige Paare sind möglich: „Billigste Kante zuerst“ findet auf 79 von 100 Karten genau das Optimum (auf 20 verliert es Paare). |
@@ -47,7 +47,7 @@ Vor dem Schreiben der Texte wurde gemessen (Vormessung mit 400 Karten je Zelle; 
 
 - **„Bei großer Reichweite ist Greedy fast optimal.“** Falsch: bei allem erreichbar gehen zwar keine Paare verloren, aber die Mehrkosten liegen im Median bei 14 % (Regel A) beziehungsweise 21 % (Regel B) und wachsen mit der Kartengröße – das Problem verschiebt sich von den Paaren zum Geld.
 - **„Regel A (billigste Kante zuerst) ist die klügere Regel.“** Nur teilweise: sie ist bei den Kosten meist besser, behält bei mittlerer Reichweite aber etwas weniger Paare als „Auftrag für Auftrag“. Deshalb zeigt die Demo beide und stellt sie gegeneinander.
-- Ebenfalls gemessen und im Text ehrlich benannt: die Hälfte der Paare ist eine **konstruierte** Grenze, kein Zufallsbefund.
+- Ebenfalls gemessen und im Text ehrlich benannt: die Hälfte der Paare ist eine **konstruierte** Grenze: auf den 100 Karten mit 20 × 20 kommt sie nie vor, auf kleinen Zufallskarten (3 × 3, 4 × 4) ist sie möglich.
 
 ## Was die Demo zeigt
 

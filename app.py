@@ -243,7 +243,7 @@ with c_txt:
     if o.count:
         st.markdown(f"**Diese Karte:** {g.count} Paare gegen {o.count}; die Garantie verlangt mindestens {o.count / 2:g} - "
                     + ("erfüllt." if d["guarantee_ok"] else "**verletzt** (das wäre ein Fehler)."))
-    st.markdown("Die Hälfte erreicht Greedy nur auf **konstruierten** Karten, wie den drei Pfaden im Schnellstart (3 statt 6). Auf zufälligen Karten liegt es deutlich darüber - wie weit, zeigt die Verteilung.")
+    st.markdown("Die Hälfte erreicht Greedy auf **konstruierten** Karten, wie den drei Pfaden im Schnellstart (3 statt 6). Auf den 100 Karten mit 20 × 20 kommt sie nie vor, dort liegt Greedy deutlich darüber - wie weit, zeigt die Verteilung; auf kleinen Zufallskarten (3 × 3, 4 × 4) ist genau die Hälfte möglich.")
 
 if net_key in C.FIXED_NETS:
     st.info("Feste Karte: es gibt nur diese eine Ziehung. Für die Verteilung über viele Karten eine zufällige Karte wählen.")
@@ -310,7 +310,7 @@ st.markdown(
     """
 | Annahme | Was passiert, wenn sie verletzt ist | Wer setzt an |
 |---|---|---|
-| **Eine einmal gewählte Zuordnung bleibt** | Mittlere Reichweite (20 Fahrzeuge, 20 Aufträge, Reichweite 40): „Billigste Kante zuerst“ verliert auf 99 von 100 Karten Paare, im Mittel 16,7 statt 19,5 (86 %), auf der schlechtesten Karte 75 %. Die Hälfte erreicht es nur konstruiert: drei Pfade, 3 statt 6 Paare. | **Augmentierende Pfade** (nächstes Stück): eine gewählte Zuordnung darf wieder freigegeben werden |
+| **Eine einmal gewählte Zuordnung bleibt** | Mittlere Reichweite (20 Fahrzeuge, 20 Aufträge, Reichweite 40): „Billigste Kante zuerst“ verliert auf 99 von 100 Karten Paare, im Mittel 16,7 statt 19,5 (86 %), auf der schlechtesten Karte 75 %. Die Hälfte erreicht es auf konstruierten Karten (drei Pfade, 3 statt 6 Paare), auf diesen 100 Karten nie; auf kleinen Zufallskarten (3 × 3, 4 × 4) ist sie möglich. | **Augmentierende Pfade** (nächstes Stück): eine gewählte Zuordnung darf wieder freigegeben werden |
 | **Lokal billig ist billig** | Alles erreichbar: alle Aufträge bedient, aber im Median 14 % über dem Optimum (Regel „Auftrag für Auftrag“: 21 %), auf keiner der 100 Karten optimal. | **Ungarische Methode**: die Kosten aller Paare gemeinsam betrachten |
 | **Die Reihenfolge der Aufträge ist gegeben** | Wenige Fahrzeuge (10 zu 20 Aufträgen, alles erreichbar): „Auftrag für Auftrag“ zahlt im Median 109 % mehr als das Optimum, „Billigste Kante zuerst“ 1,6 %. | **Online-Matching**: die Reihenfolge ist Teil des Problems |
 | **Nur Kosten zählen, niemand hat Wünsche** | Fahrzeuge und Aufträge haben hier keine Vorlieben; sobald sie welche haben, ist nicht mehr die Summe der Kosten das Ziel, sondern dass niemand abwandern möchte. | **Gale–Shapley**: stabile Paarungen |

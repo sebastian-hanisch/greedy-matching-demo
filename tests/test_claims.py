@@ -109,7 +109,7 @@ def test_half_guarantee_exhaustively_on_small_graphs():
 
 
 def test_random_cards_stay_far_above_one_half():
-    """Der schlechteste Fall (genau die Hälfte) kommt auf Zufallskarten nicht vor: er muss konstruiert werden."""
+    """Der schlechteste Fall (genau die Hälfte) kommt auf den 100 Karten mit 20 x 20 nicht vor (auf kleinen Zufallskarten 3 x 3, 4 x 4 schon)."""
     for reach in C.REACH_SWEEP:
         assert dist(reach=reach)["pair_ratio_min"] > 60.0
 
