@@ -51,7 +51,7 @@ Vor dem Schreiben der Texte wurde gemessen (Vormessung mit 400 Karten je Zelle; 
 
 ## Was die Demo zeigt
 
-- **Greedy gegen Optimum** auf einer Karte: zwei Karten nebeneinander (mit Schritt-Slider durch die Entscheidungen von Greedy), darunter die **Symmetrische Differenz** von Greedy und Optimum – sie zerfällt in alternierende Wege und Kreise; ein Weg mit einer Optimum-Kante mehr ist ein *Verbesserungsweg*, und genau so viele gibt es, wie Greedy Paare fehlen. Das ist der Teaser für das nächste Stück.
+- **Greedy gegen Optimum** auf einer Karte: zwei Karten nebeneinander (mit Schritt-Slider durch die Entscheidungen von Greedy), darunter die **Symmetrische Differenz** von Greedy und Optimum – sie zerfällt in alternierende Wege und Kreise; ein Weg mit einer Optimum-Kante mehr ist ein *augmentierender Weg* (Verbesserungsweg), und genau so viele gibt es, wie Greedy Paare fehlen. Das ist der Teaser für das nächste Stück.
 - **Was garantiert Greedy?** Die Hälfte der Paare (beweisbar, als Skizze in der App) und nichts über die Kosten. Verteilung über 100 feste Karten (Anteile, Mittel, Median, Histogramme mit der Marke „Ihre Ziehung“), die beiden Regeln gegeneinander, ein Sweep über die Reichweite.
 - **Zwei Darstellungen desselben Graphen:** als Karte oder als **bipartiter Graph** (Fahrzeuge links, Aufträge rechts, jede Kante wechselt die Seite); Paare und Kosten sind in beiden dieselben.
 - **Feste Lehrbuchkarten** zum Nachrechnen von Hand (2 × 2, Pfad aus vier Punkten, drei Pfade) neben zufälligen Karten mit Größen-, Reichweite- und Ballungsregler.
@@ -64,7 +64,7 @@ Das **Optimum** kommt aus einer kleinen exakten Referenz (kürzeste augmentieren
 - **Karte:** ganzzahlige Koordinaten 0–100; Kosten = aufgerundete Entfernung (per `isqrt`, ohne Gleitkomma); ein Paar ist möglich, wenn die Entfernung höchstens die Reichweite beträgt. Ballung in ganzen Prozent zieht die Punkte um drei Zentren.
 - **Eigener Zufallsgenerator** (SplitMix64 auf Python-Ints) statt `numpy.random`: numpy garantiert keine über Versionen stabilen Zufallsströme, die CI installiert aber wöchentlich die neueste Version. So sind Seeds, Voreinstellungen und jede Zahl in den Texten auf Windows und Linux dieselben.
 - **Bewertung lexikografisch:** erst möglichst viele Paare, dann die geringste Kostensumme. Kosten sind nur bei gleicher Paarzahl vergleichbar.
-- **Regel „Billigste Kante zuerst“:** mögliche Paare nach (Kosten, Fahrzeug, Auftrag) sortieren und jedes nehmen, dessen Enden frei sind. **Regel „Auftrag für Auftrag“:** Aufträge nach Nummer; jeder bekommt das freie mögliche Fahrzeug mit den geringsten Kosten. Beide liefern *maximale* Paarungen.
+- **Regel „Billigste Kante zuerst“:** mögliche Paare nach (Kosten, Fahrzeug, Auftrag) sortieren und jedes nehmen, dessen Enden frei sind. **Regel „Auftrag für Auftrag“:** Aufträge nach Nummer; jeder bekommt das freie mögliche Fahrzeug mit den geringsten Kosten. Beide liefern *maximale* Matchings.
 - **Garantie:** `|G| ≥ ½ · |OPT|` (jede Optimum-Kante berührt eine belegte Ecke, jede Greedy-Kante belegt zwei); scharf durch `k` getrennte Pfade (`k` gegen `2k`).
 - **Exakte Referenz:** eine quadratische Zuordnung, in der jedes unmögliche Paar `BIG` kostet (`BIG` größer als jede echte Kostensumme), damit zuerst die Paarzahl maximiert wird; ganzzahlig und deterministisch, `O(N³)`.
 

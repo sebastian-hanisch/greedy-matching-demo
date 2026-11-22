@@ -42,7 +42,7 @@ PRESETS = {
 PRESET_HELP = {
     "⚖️ Billigste Kante klaut": "Zwei Fahrzeuge, zwei Aufträge. Beide Regeln nehmen zuerst die Kante für 4 Minuten und zahlen danach 14: zusammen 18 statt der optimalen 10 Minuten (80 % mehr).",
     "🔗 Pfad aus vier Punkten": "Vier Punkte in einer Reihe, die mittlere Kante ist die billigste (2 Minuten). Beide Regeln nehmen sie und blockieren damit die beiden Enden: 1 Paar statt 2.",
-    "🔗🔗 Schlechtester Fall": "Drei solche Pfade nebeneinander: Greedy findet 3 Paare, das Optimum 6 - genau die Hälfte. Weniger kann eine maximale Paarung nie haben.",
+    "🔗🔗 Schlechtester Fall": "Drei solche Pfade nebeneinander: Greedy findet 3 Paare, das Optimum 6 - genau die Hälfte. Weniger kann ein maximales Matching nie haben.",
     "🗺️ Mittlere Reichweite": "20 Fahrzeuge, 20 Aufträge, Reichweite 40 Minuten: mit der Regel „Billigste Kante zuerst“ verliert Greedy auf 99 von 100 Karten Paare - im Mittel 16,7 statt 19,5 (86 %), auf der schlechtesten Karte 75 %.",
     "🌐 Alles erreichbar": "Jedes Fahrzeug erreicht jeden Auftrag: Greedy bedient alle 20 Aufträge, zahlt aber im Median 14 % mehr als das Optimum (Regel „Auftrag für Auftrag“: 21 %) und trifft es auf keiner von 100 Karten.",
     "📡 Knappe Reichweite": "Nur wenige Paare sind möglich (Reichweite 10): hier ist Greedy stark - mit der Regel „Billigste Kante zuerst“ findet es auf 79 von 100 Karten genau das Optimum.",

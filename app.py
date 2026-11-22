@@ -185,7 +185,7 @@ else:
               help=f"Das Optimum kostet {o.cost} min, hat aber mehr Paare. Kosten sind nur bei gleicher Paarzahl vergleichbar: weniger Paare sind trivial billiger.")
 m3.metric("Andere Regel", f"{a.other.count} Paare", delta=f"{a.other.cost} min · {C.RULE_LABELS[ev.other_rule(rule)]}", delta_color="off",
           help="Dieselbe Karte mit der jeweils anderen Regel. Verglichen wird zuerst die Paarzahl, dann die Kosten.")
-m4.metric("Verbesserungswege", f"{d['n_augment']}", help="Alternierende Wege in der Symmetrischen Differenz von Greedy und Optimum, die Greedy um ein Paar verbessern würden. Jeder solche Weg gibt eine gewählte Zuordnung wieder frei - das ist die Idee des nächsten Stücks.")
+m4.metric("Augmentierende Wege", f"{d['n_augment']}", help="Alternierende Wege in der Symmetrischen Differenz von Greedy und Optimum, die Greedy um ein Paar verbessern würden. Jeder solche Weg gibt eine gewählte Zuordnung wieder frei - das ist die Idee des nächsten Stücks.")
 
 if code == "none":
     st.info("ℹ️ Keine einzige Kante ist möglich – die Reichweite ist zu klein. Es gibt nichts zuzuordnen.")
@@ -217,7 +217,7 @@ else:
 left, right = st.columns(2)
 left.markdown(f"**Greedy: {C.RULE_LABELS[rule]}** ({step} von {g.count} Entscheidungen)")
 left.plotly_chart(build_map(sc, g.pairs[:step], C.COLORS["greedy"], "Greedy", layout=layout), width="stretch", key="map_greedy")
-right.markdown("**Optimum** (exakte Messlatte)")
+right.markdown("**Optimum** (exakte Referenzlösung)")
 right.plotly_chart(build_map(sc, o.pairs, C.COLORS["optimal"], "Optimum", layout=layout), width="stretch", key="map_opt")
 st.caption("Quadrate sind Fahrzeuge, Kreise Aufträge; ohne Partner nur als Umriss; blasse Linien sind mögliche Paare. Bei kleinen Karten stehen die Minuten an den gewählten Paaren. In der Darstellung „Zwei Seiten“ stehen die Fahrzeuge links und die Aufträge rechts (innerhalb jeder Spalte nach Lage der möglichen Partner geordnet, damit sich wenige Kanten kreuzen); Paare und Kosten sind dieselben wie auf der Karte.")
 
@@ -225,7 +225,7 @@ st.markdown("**🔀 Symmetrische Differenz: was Greedy und Optimum unterscheidet
 st.plotly_chart(build_difference(sc, g.pairs, o.pairs, a.components, layout=layout), width="stretch", key="map_diff")
 st.caption(
     "Grau: Paare, die beide wählen. Blau: nur Greedy. Rot gestrichelt: nur das Optimum. In jeder Ecke treffen sich höchstens zwei dieser Linien - die Differenz zerfällt in **alternierende Wege und Kreise** (blau, rot, blau, ...). "
-    "Ein Weg mit einer roten Kante mehr als blauen ist ein **Verbesserungsweg**: tauscht Greedy entlang dieses Wegs alle Paare, hat es ein Paar mehr. Genau so viele solche Wege gibt es, wie Greedy Paare fehlen. Der Algorithmus, der sie systematisch findet, ist das nächste Stück der Linie."
+    "Ein Weg mit einer roten Kante mehr als blauen ist ein **augmentierender Weg** (Verbesserungsweg): tauscht Greedy entlang dieses Wegs alle Paare, hat es ein Paar mehr. Genau so viele solche Wege gibt es, wie Greedy Paare fehlen. Der Algorithmus, der sie systematisch findet, ist das nächste Stück der Linie."
 )
 
 st.markdown("---")
@@ -234,7 +234,7 @@ st.markdown("---")
 
 st.markdown("## 📐 Was garantiert Greedy – und was nicht?")
 st.markdown(
-    "**Garantiert:** beide Regeln liefern eine *maximale* Paarung (kein mögliches Paar hat zwei freie Enden). Jede Kante des Optimums berührt dann mindestens eine belegte Ecke, jede Kante von Greedy belegt zwei Ecken - also hat Greedy "
+    "**Garantiert:** beide Regeln liefern ein *maximales* Matching (kein mögliches Paar hat zwei freie Enden). Jede Kante des Optimums berührt dann mindestens eine belegte Ecke, jede Kante von Greedy belegt zwei Ecken - also hat Greedy "
     "**mindestens die Hälfte** der Paare des Optimums. **Nicht garantiert:** irgendetwas über die Kosten."
 )
 c_bars, c_txt = st.columns([2, 3])
@@ -292,10 +292,10 @@ st.markdown("---")
 
 # --- Vergleich -----------------------------------------------------------------------------------------------------------------------------
 
-with st.expander("🔧 Wie wir das erreichen – die beiden Regeln und die Messlatte im Vergleich"):
+with st.expander("🔧 Wie wir das erreichen – die beiden Regeln und die Referenzlösung im Vergleich"):
     st.markdown("**Was jedes Verfahren für die Karte oben findet**")
     edge, order = (a.greedy, a.other) if rule == "edge" else (a.other, a.greedy)
-    st.table({"Verfahren": ["Billigste Kante zuerst", "Auftrag für Auftrag", "Optimum (Messlatte)"], "Paare": [edge.count, order.count, o.count], "Kosten [min]": [edge.cost, order.cost, o.cost]})
+    st.table({"Verfahren": ["Billigste Kante zuerst", "Auftrag für Auftrag", "Optimum (Referenzlösung)"], "Paare": [edge.count, order.count, o.count], "Kosten [min]": [edge.cost, order.cost, o.cost]})
     st.caption("Kosten sind nur bei gleicher Paarzahl vergleichbar. Das Optimum kommt aus kürzesten augmentierenden Wegen mit Potenzialen auf einer ganzzahligen Kostenmatrix, in der jedes unmögliche Paar so teuer ist, "
                "dass zuerst die Paarzahl maximiert wird und erst danach die Kosten; das Verfahren selbst ist das Thema der Ungarischen Methode, eines späteren Stücks.")
     st.markdown("**Protokoll der Greedy-Entscheidungen**")
@@ -313,7 +313,7 @@ st.markdown(
 | **Eine einmal gewählte Zuordnung bleibt** | Mittlere Reichweite (20 Fahrzeuge, 20 Aufträge, Reichweite 40): „Billigste Kante zuerst“ verliert auf 99 von 100 Karten Paare, im Mittel 16,7 statt 19,5 (86 %), auf der schlechtesten Karte 75 %. Die Hälfte erreicht es auf konstruierten Karten (drei Pfade, 3 statt 6 Paare), auf diesen 100 Karten nie; auf kleinen Zufallskarten (3 × 3, 4 × 4) ist sie möglich. | **Augmentierende Pfade** (nächstes Stück): eine gewählte Zuordnung darf wieder freigegeben werden |
 | **Lokal billig ist billig** | Alles erreichbar: alle Aufträge bedient, aber im Median 14 % über dem Optimum (Regel „Auftrag für Auftrag“: 21 %), auf keiner der 100 Karten optimal. | **Ungarische Methode**: die Kosten aller Paare gemeinsam betrachten |
 | **Die Reihenfolge der Aufträge ist gegeben** | Wenige Fahrzeuge (10 zu 20 Aufträgen, alles erreichbar): „Auftrag für Auftrag“ zahlt im Median 109 % mehr als das Optimum, „Billigste Kante zuerst“ 1,6 %. | **Online-Matching**: die Reihenfolge ist Teil des Problems |
-| **Nur Kosten zählen, niemand hat Wünsche** | Fahrzeuge und Aufträge haben hier keine Vorlieben; sobald sie welche haben, ist nicht mehr die Summe der Kosten das Ziel, sondern dass niemand abwandern möchte. | **Gale–Shapley**: stabile Paarungen |
+| **Nur Kosten zählen, niemand hat Wünsche** | Fahrzeuge und Aufträge haben hier keine Vorlieben; sobald sie welche haben, ist nicht mehr die Summe der Kosten das Ziel, sondern dass niemand abwandern möchte. | **Gale–Shapley**: stabile Matchings |
 | **Der Graph ist bipartit (zwei Seiten)** | Kanten gibt es nur zwischen Fahrzeugen und Aufträgen. Soll dagegen jeder mit jedem gepaart werden können, etwa zwei Fahrer, die gemeinsam eine Fahrt übernehmen (Zweierteams), kann es Kreise ungerader Länge geben (drei Fahrer, die einander alle erreichen); die zweiseitigen Verfahren behandeln sie nicht. | **Blossom**: allgemeine Graphen |
 """
 )
@@ -355,11 +355,11 @@ $$\sum_{j} x_{ij}\le 1\ \ \forall i,\qquad \sum_{i} x_{ij}\le 1\ \ \forall j,\qq
 
 **Symmetrische Differenz (Berge).** Für zwei Matchings $G$ und $M^*$ hat $G\,\triangle\,M^*$ in jeder Ecke Grad $\le 2$, zerfällt also in Wege und gerade Kreise, deren Kanten abwechselnd aus $G$ und $M^*$ stammen. Ein Weg mit einer $M^*$-Kante mehr ist ein **augmentierender Weg** für $G$; die Zahl dieser Wege ist $|M^*|-|G|$. Weil $G$ maximal ist, hat jeder solche Weg mindestens drei Kanten.
 
-**Messlatte (exakt).** Die Zuordnung mit Gewichten $B-c_{ij}$ (0 für unmögliche Paare) wird durch kürzeste augmentierende Wege mit Potenzialen gelöst, $O(N^3)$ auf einer quadratischen ganzzahligen Matrix mit $N=\max(|V|,|O|)$. Hier nur zum Messen; das Verfahren ist das Thema der Ungarischen Methode.
+**Referenzlösung (exakt).** Die Zuordnung mit Gewichten $B-c_{ij}$ (0 für unmögliche Paare) wird durch kürzeste augmentierende Wege mit Potenzialen gelöst, $O(N^3)$ auf einer quadratischen ganzzahligen Matrix mit $N=\max(|V|,|O|)$. Hier nur zum Messen; das Verfahren ist das Thema der Ungarischen Methode.
 
 **Grenzen.** (1) Eine gewählte Kante wird nie zurückgenommen. (2) Kosten werden nur paarweise, nie gemeinsam betrachtet. (3) Die Reihenfolge der Aufträge ist fest. (4) Keine Präferenzen. (5) Zwei Seiten (bipartit).
 
-Implementiert in `gm_scenario.py` (Karten, eigener Zufallsgenerator), `gm_algorithm.py` (Regeln, Messlatte, Symmetrische Differenz), `gm_evaluation.py` (Kennzahlen, Verteilung, Sweeps).
+Implementiert in `gm_scenario.py` (Karten, eigener Zufallsgenerator), `gm_algorithm.py` (Regeln, Referenzlösung, Symmetrische Differenz), `gm_evaluation.py` (Kennzahlen, Verteilung, Sweeps).
         """
     )
 

@@ -1,9 +1,9 @@
-"""Zwei Greedy-Regeln, die exakte Messlatte und die Symmetrische Differenz zweier Matchings.
+"""Zwei Greedy-Regeln, die exakte Referenzlösung und die Symmetrische Differenz zweier Matchings.
 
 Ein Matching ist eine Menge von Paaren (Fahrzeug i, Auftrag j) ohne gemeinsame Fahrzeuge oder Aufträge. Bewertet wird
 lexikografisch: erst möglichst viele Paare, dann die geringste Summe der Anfahrtszeiten.
 
-Der exakte Löser ist hier nur die Messlatte, an der sich Greedy messen lässt - das Verfahren selbst (ungarische
+Der exakte Löser ist hier nur die Referenzlösung, an der sich Greedy messen lässt - das Verfahren selbst (ungarische
 Methode) ist ein späteres Stück der Linie. Er rechnet mit ganzen Zahlen und ist deterministisch, daher liefert er auf jeder
 Plattform dieselben Paare.
 """

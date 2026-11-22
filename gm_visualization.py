@@ -9,7 +9,7 @@ from plotly.subplots import make_subplots
 
 import gm_constants as C
 
-KIND_NAMES = {"g_augment": "Verbesserungsweg für Greedy (+1 Paar)", "o_augment": "Verbesserungsweg für das Optimum",
+KIND_NAMES = {"g_augment": "Augmentierender Weg für Greedy (+1 Paar)", "o_augment": "Augmentierender Weg für das Optimum",
               "path": "gleich langer Wechselweg (nur Kosten ändern sich)", "cycle": "Wechselkreis (nur Kosten ändern sich)"}
 
 
