@@ -7,6 +7,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 import gm_constants as C
+import gm_evaluation as ev
 from gm_presets import PRESET_KEYS
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -160,6 +161,32 @@ def test_sweep_runs_on_demand():
     at.run()
     assert not at.exception, [e.value for e in at.exception]
     assert any("Mittel über 40 feste Karten je Reichweite" in c.value for c in at.caption)
+
+
+def test_sweep_caption_reports_the_numbers_of_the_current_settings():
+    """40 x 40 statt 20 x 20: die Bildunterschrift darf nicht die 14 % der Voreinstellung nennen, sondern den Median dieser Einstellung (rund 17 %)."""
+    at = _run(lambda a: (a.session_state.__setitem__("n_slider", 40), a.session_state.__setitem__("m_slider", 40)))
+    at.button(key="sweep_start").click()
+    at.run()
+    assert not at.exception, [e.value for e in at.exception]
+    text = next(c.value for c in at.caption if "Mittel über 40 feste Karten je Reichweite" in c.value)
+    expected = ev.reach_sweep(40, 40, 0, "edge")
+    cost = next(r["cost_gap_median"] for r in expected if r["x"] == 150)
+    worst = min(expected, key=lambda r: r["pair_ratio_mean"])["x"]
+    assert f"{cost:.0f} %".replace(".", ",") in text and "14 %" not in text and f"Reichweite {worst} " in text
+
+
+def test_sweep_caption_without_extra_cost_and_without_pair_loss():
+    """3 x 3: Median der Mehrkosten 0 (kein "aber ... 0 % über dem Optimum"); 3 x 40 mit Ballung 100: nie weniger Paare (kein "am niedrigsten (100 %)")."""
+    def text_for(n, m, ballung):
+        at = _run(lambda a: (a.session_state.__setitem__("n_slider", n), a.session_state.__setitem__("m_slider", m), a.session_state.__setitem__("ballung_slider", ballung)))
+        at.button(key="sweep_start").click()
+        at.run()
+        assert not at.exception, [e.value for e in at.exception]
+        return next(c.value for c in at.caption if "Mittel über 40 feste Karten je Reichweite" in c.value)
+
+    assert "nicht mehr als das Optimum" in text_for(3, 3, 0)
+    assert "bei jeder Reichweite so viele Paare wie das Optimum" in text_for(3, 40, 100)
 
 
 def test_sweep_on_a_fixed_map_and_the_other_rule():

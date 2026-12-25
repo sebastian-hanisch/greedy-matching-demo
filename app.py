@@ -76,7 +76,7 @@ with st.expander("💬 In einfachen Worten"):
         """
 Stellen Sie sich einen Disponenten mit freien Fahrzeugen und offenen Aufträgen vor. Jedes Fahrzeug übernimmt höchstens einen Auftrag, jeder Auftrag bekommt höchstens ein Fahrzeug, und nur Aufträge in **Reichweite** kommen infrage. Die einfachste Regel ist **gierig** (englisch greedy): immer das günstigste mögliche Paar nehmen und nie wieder anfassen.
 
-Der Haken steckt im Wort „nie“. Ein früh gewähltes billiges Paar kann später zwei bessere blockieren. Dann gehen Paare verloren, oder die Fahrten werden insgesamt teurer. Wie stark, hängt von der Reichweite ab: Bei sehr knapper Reichweite trifft die Regel oft die beste Zuordnung, bei mittlerer verliert sie Paare, und wenn alles erreichbar ist, verliert sie Geld.
+Der Haken steckt im Wort „nie“. Ein früh gewähltes billiges Paar kann später zwei bessere blockieren. Dann gehen Paare verloren, oder die Fahrten werden insgesamt teurer. Wie stark, hängt von der Reichweite ab: Bei 20 Fahrzeugen und 20 Aufträgen ohne Ballung und der Regel „billigste Kante zuerst“ trifft sie bei sehr knapper Reichweite auf 79 von 100 Karten die beste Zuordnung, bei mittlerer verliert sie Paare, und wenn alles erreichbar ist, verliert sie Geld.
 
 Die Demo legt die gierige Zuordnung neben die beste und zeigt, was beide unterscheidet. Es ist ein stark vereinfachtes Modell mit synthetischen Daten.
 
@@ -130,7 +130,7 @@ with st.sidebar:
     )
     if net_key == "random":
         seed_widget("n_slider")
-        n = st.slider("Fahrzeuge", *bounds("n_slider"), key="n_slider", help="Anzahl der Fahrzeuge. Bei mittlerer Reichweite (40) fehlen Greedy im Mittel 2,7 von 19,5 möglichen Paaren; die Lücke wächst mit der Größe der Karte.")
+        n = st.slider("Fahrzeuge", *bounds("n_slider"), key="n_slider", help="Anzahl der Fahrzeuge. Bei je 20 Fahrzeugen und Aufträgen und mittlerer Reichweite (40) fehlen Greedy im Mittel 2,7 von 19,5 möglichen Paaren; bei gleich vielen Fahrzeugen und Aufträgen (10, 20, 40) wächst die Lücke mit ihrer Zahl, die Karte bleibt 100×100.")
         st.session_state[KEPT["n_slider"]] = n
         seed_widget("m_slider")
         m = st.slider("Aufträge", *bounds("m_slider"), key="m_slider", help="Anzahl der Aufträge. Gibt es weniger Fahrzeuge als Aufträge (10 zu 20), zahlt die Regel 'Auftrag für Auftrag' bei Reichweite 150 im Median 109 % mehr als das Optimum, 'Billigste Kante zuerst' nur 1,6 %.")
@@ -285,8 +285,22 @@ if st.session_state.get("sweep_on") == (int(n), int(m), int(ballung), rule):
     with st.spinner(f"Rechne {len(C.REACH_SWEEP)} Reichweiten × {len(C.SWEEP_SEEDS)} Karten..."):
         sweep_rows = _reach_sweep(int(n), int(m), int(ballung), rule)
     st.plotly_chart(build_reach_sweep(sweep_rows, current=int(reach) if net_key == "random" else None), width="stretch", key="sweep_chart")
-    st.caption("Mittel über 40 feste Karten je Reichweite; Fahrzeuge, Aufträge, Ballung und Regel wie oben. Bei knapper Reichweite gibt es kaum Wahl und Greedy trifft das Optimum oft; bei mittlerer Reichweite gibt es viele Kanten, aber noch nicht für jeden Auftrag ein Fahrzeug - "
-               "dort blockieren frühe Paare am meisten. Ist alles erreichbar, kann kein Paar mehr fehlen, aber die Kosten liegen im Median 14 % über dem Optimum (Kostenkurve nur über Karten mit gleicher Paarzahl).")
+    rated = [r for r in sweep_rows if r["pair_ratio_mean"] is not None]
+    low = min(rated, key=lambda r: r["pair_ratio_mean"])
+    full = sweep_rows[-1]
+    cost_gap = full["cost_gap_median"]
+    if cost_gap is None:
+        cost_text = ""
+    elif cost_gap == 0:
+        cost_text = ", und im Median zahlt Greedy nicht mehr als das Optimum (Kostenkurve nur über Karten mit gleicher Paarzahl)"
+    else:
+        cost_text = f", aber die Kosten liegen im Median {_pct(cost_gap, 1 if cost_gap < 1 else 0)} über dem Optimum (Kostenkurve nur über Karten mit gleicher Paarzahl)"
+    ratio = low["pair_ratio_mean"]
+    pair_text = (f"ist die mittlere Paarquote bei Reichweite {low['x']} am niedrigsten ({_pct(ratio, 1 if ratio > 99 else 0)})" if ratio < 100
+                 else "findet Greedy auf diesen Karten bei jeder Reichweite so viele Paare wie das Optimum")
+    st.caption(f"Mittel über 40 feste Karten je Reichweite; Fahrzeuge, Aufträge, Ballung und Regel wie oben. Bei diesen Einstellungen {pair_text}; "
+               f"bei Reichweite {sweep_rows[0]['x']} trifft Greedy das Optimum auf {_share(sweep_rows[0]['share_optimal'])} der Karten, auf denen überhaupt ein Paar möglich ist. "
+               f"Ist alles erreichbar ({full['x']}), kann kein Paar mehr fehlen{cost_text}.")
 
 st.markdown("---")
 
@@ -351,7 +365,7 @@ $$\sum_{j} x_{ij}\le 1\ \ \forall i,\qquad \sum_{i} x_{ij}\le 1\ \ \forall j,\qq
 **Greedy.** *Billigste Kante zuerst:* $E$ nach $(c_{ij},i,j)$ aufsteigend sortieren und jede Kante nehmen, deren Enden frei sind: $O(|E|\log|E|)$. *Auftrag für Auftrag:* für $j=1,\dots,|O|$ das freie $i$ mit $(i,j)\in E$ und kleinstem $(c_{ij},i)$ nehmen: $O(|V|\,|O|)$.
 
 **Garantie.** Beide Regeln liefern ein *maximales* Matching $G$ (keine Kante in $E$ hat zwei freie Enden). Für ein größtmögliches $M^*$ berührt jede Kante von $M^*$ mindestens eine von $G$ belegte Ecke, und jede Kante von $G$ belegt zwei Ecken, berührt also höchstens zwei Kanten von $M^*$. Daraus $|M^*|\le 2\,|G|$, also $|G|\ge \tfrac12|M^*|$. Die Schranke ist scharf: der Pfad $V_1 - O_1 - V_2 - O_2$ mit billiger Mittelkante gibt $|G|=1$, $|M^*|=2$; $k$ getrennte Pfade $k$ gegen $2k$.
-Über die Kosten sagt die Garantie nichts: bei gleicher Paarzahl kann Greedy beliebig teurer sein.
+Über die Kosten sagt die Garantie nichts. Wären die Kosten frei wählbar, könnte Greedy bei gleicher Paarzahl um einen beliebig großen Faktor teurer sein (2 × 2 mit den Kosten 1, 2, 2 und $M$: Greedy zahlt $1+M$ statt 4). Auf den Karten dieser Demo sind die Kosten Anfahrtszeiten aus Entfernungen, dort gilt die Dreiecksungleichung: Finden Greedy und Optimum auf 2 × 2 beide zwei Paare, zahlt „Billigste Kante zuerst“ höchstens doppelt, „Auftrag für Auftrag“ höchstens dreimal so viel wie das Optimum. Lässt die Reichweite nur ein Paar zu, kann „Auftrag für Auftrag“ auch ein Vielfaches davon zahlen. Für größere Karten gibt die Demo keine Schranke an.
 
 **Symmetrische Differenz (Berge).** Für zwei Matchings $G$ und $M^*$ hat $G\,\triangle\,M^*$ in jeder Ecke Grad $\le 2$, zerfällt also in Wege und gerade Kreise, deren Kanten abwechselnd aus $G$ und $M^*$ stammen. Ein Weg mit einer $M^*$-Kante mehr ist ein **augmentierender Weg** für $G$; die Zahl dieser Wege ist $|M^*|-|G|$. Weil $G$ maximal ist, hat jeder solche Weg mindestens drei Kanten.
 

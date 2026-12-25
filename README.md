@@ -45,7 +45,7 @@ Jede hier genannte Zahl ist in `tests/test_claims.py` über die 100 festen Karte
 
 Vor dem Schreiben der Texte wurde gemessen (Vormessung mit 400 Karten je Zelle; die Zahlen in der Tabelle oben stammen dagegen aus den Tests über 100 feste Karten); zwei Annahmen aus der Planung stimmten nicht:
 
-- **„Bei großer Reichweite ist Greedy fast optimal.“** Falsch: bei allem erreichbar gehen zwar keine Paare verloren, aber die Mehrkosten liegen im Median bei 14 % (Regel A) beziehungsweise 21 % (Regel B) und wachsen mit der Kartengröße – das Problem verschiebt sich von den Paaren zum Geld.
+- **„Bei großer Reichweite ist Greedy fast optimal.“** Falsch: bei allem erreichbar gehen zwar keine Paare verloren, aber die Mehrkosten liegen im Median bei 14 % (Regel A) beziehungsweise 21 % (Regel B, je 20 Fahrzeuge und Aufträge) und wachsen für Regel A mit ihrer Zahl (10, 20, 40; die Karte bleibt 100 × 100) – das Problem verschiebt sich von den Paaren zum Geld.
 - **„Regel A (billigste Kante zuerst) ist die klügere Regel.“** Nur teilweise: sie ist bei den Kosten meist besser, behält bei mittlerer Reichweite aber etwas weniger Paare als „Auftrag für Auftrag“. Deshalb zeigt die Demo beide und stellt sie gegeneinander.
 - Ebenfalls gemessen und im Text ehrlich benannt: die Hälfte der Paare ist eine **konstruierte** Grenze: auf den 100 Karten mit 20 × 20 kommt sie nie vor, auf kleinen Zufallskarten (3 × 3, 4 × 4) ist sie möglich.
 

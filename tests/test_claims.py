@@ -127,10 +127,38 @@ def test_the_two_rules_trade_pairs_against_cost():
 
 
 def test_gap_grows_with_the_size_of_the_map():
-    """Seitenleiste: 'die Lücke wächst mit der Größe der Karte' (Paarverlust bei Reichweite 40, Mehrkosten bei allem erreichbar)."""
+    """Seitenleiste und README: die Lücke wächst mit der Zahl der Fahrzeuge und Aufträge (10, 20, 40; Karte 100 × 100) - Paarverlust bei Reichweite 40, Mehrkosten bei allem erreichbar, Regel A."""
     pair_gaps = [dist(n=k, m=k, reach=40)["pair_gap_mean"] for k in (10, 20, 40)]
     cost_gaps = [dist(n=k, m=k, reach=150)["cost_gap_median"] for k in (10, 20, 40)]
     assert pair_gaps == sorted(pair_gaps) and cost_gaps == sorted(cost_gaps) and pair_gaps[0] < pair_gaps[-1] and cost_gaps[0] < cost_gaps[-1]
+
+
+def test_distance_costs_bound_the_2x2_case():
+    """App, Abschnitt Garantie: mit freien Kosten unbeschränkt teurer; auf Entfernungskarten (aufgerundete Abstände) auf 2 x 2 höchstens doppelt (billigste Kante) bzw. dreimal (Auftrag für Auftrag) so teuer, wenn beide zwei Paare finden."""
+    for big in (10, 1000, 10 ** 6):
+        cost = np.array([[1, 2], [2, big]], dtype=np.int64)
+        sc = Scenario(((0, 0), (0, 0)), ((0, 0), (0, 0)), 0, cost, np.ones((2, 2), dtype=bool))
+        for rule in RULES:
+            assert run_rule(sc, rule).cost == 1 + big
+        assert optimum(sc).cost == 4
+    rng = np.random.default_rng(1)
+    for _ in range(3000):
+        points = rng.integers(0, 101, size=(4, 2))
+        diff = points[:2, None, :] - points[None, 2:, :]
+        cost = np.ceil(np.sqrt((diff ** 2).sum(axis=2))).astype(np.int64)
+        sc = Scenario(tuple(map(tuple, points[:2])), tuple(map(tuple, points[2:])), 0, cost, np.ones((2, 2), dtype=bool))
+        best = optimum(sc).cost
+        assert run_rule(sc, "edge").cost <= 2 * best and run_rule(sc, "order").cost <= 3 * best
+
+
+def test_distance_costs_with_one_pair_can_be_far_more_expensive():
+    """App, Abschnitt Garantie: lässt die Reichweite (40) nur ein Paar zu, zahlt "Auftrag für Auftrag" ein Vielfaches (hier 30 statt 1 Minute), "Billigste Kante zuerst" nicht."""
+    vehicles, orders = ((0, 0), (100, 100)), ((30, 0), (1, 0))
+    distance = np.sqrt(((np.array(vehicles)[:, None, :] - np.array(orders)[None, :, :]) ** 2).sum(axis=2))
+    sc = Scenario(vehicles, orders, 40, np.ceil(distance).astype(np.int64), distance <= 40)
+    best, order, edge = optimum(sc), run_rule(sc, "order"), run_rule(sc, "edge")
+    assert (order.count, edge.count, best.count) == (1, 1, 1)
+    assert (order.cost, edge.cost, best.cost) == (30, 1, 1)
 
 
 def test_pair_loss_is_largest_at_medium_reach():
